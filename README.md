@@ -82,3 +82,6 @@ Ikon ada di `assets/icon-only.png` (1024x1024). Ganti file itu lalu build ulang 
 ## DailyActivity
 Aplikasi ini sekarang bernama **DailyActivity** (package `com.dailyactivity.app`) dengan ikon baru (`assets/icon-only.png`, pratinjau di `assets/icon-preview.png`).
 Karena package-nya baru, aplikasi terpasang sebagai aplikasi terpisah dari DailyReminder lama dan datanya mulai dari awal.
+
+## Video saat HP terkunci
+Android 14+ dan beberapa merek HP (Xiaomi, Oppo, Vivo, Samsung) memblokir aplikasi yang dipasang manual agar tidak membuka layar saat terkunci. Di tab Pengaturan > Status alarm ada dua izin: **Layar penuh saat HP terkunci** dan **Tampil di atas aplikasi lain**. Aktifkan keduanya. Dengan izin kedua, layar alarm dibuka langsung oleh aplikasi, tidak hanya lewat notifikasi.
