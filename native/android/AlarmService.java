@@ -98,6 +98,10 @@ public class AlarmService extends Service {
                 nm.notify(id + 1, n);
             }
             AlarmReceiver.sp(this).edit().putInt("last", id).putLong("lastT", System.currentTimeMillis()).apply();
+            try {
+                // izin "tampil di atas aplikasi lain" aktif: buka layar alarm langsung (andal saat HP terkunci)
+                if (Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(this)) startActivity(new Intent(open));
+            } catch (Exception e) { err("buka layar: " + e); }
         } catch (Exception e) { err("notifikasi: " + e); }
 
         try {

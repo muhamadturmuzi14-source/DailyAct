@@ -454,8 +454,32 @@ public class AlarmSoundPlugin extends Plugin {
         r.put("next", best == Long.MAX_VALUE ? 0 : best);
         r.put("exact", Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms());
         r.put("notif", nm().areNotificationsEnabled());
+        r.put("fsi", Build.VERSION.SDK_INT < 34 || nm().canUseFullScreenIntent());
+        r.put("ovl", Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(c));
         r.put("err", sp.getString("err", ""));
         call.resolve(r);
+    }
+
+    @PluginMethod
+    public void openSetting(PluginCall call) {
+        Context c = getContext();
+        android.net.Uri pk = android.net.Uri.parse("package:" + c.getPackageName());
+        String w = call.getString("which", "app");
+        try {
+            Intent i;
+            if ("fsi".equals(w) && Build.VERSION.SDK_INT >= 34) i = new Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT", pk);
+            else if ("ovl".equals(w)) i = new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pk);
+            else if ("exact".equals(w) && Build.VERSION.SDK_INT >= 31) i = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pk);
+            else i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pk);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            try {
+                c.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                call.resolve();
+            } catch (Exception e2) { call.reject(String.valueOf(e2.getMessage())); }
+        }
     }
 
     @PluginMethod
