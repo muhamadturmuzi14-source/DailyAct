@@ -134,8 +134,8 @@ async function syncNative(){const P=AS();if(!P)return;try{lastErr='';
  for(const a of S.alarms){if(a.vn&&!a.vw){try{const b=await getVi(a.id);if(b){await nativeVideo(a,b);localStorage.setItem(K,JSON.stringify(S))}}catch(e){}}}
  await P.scheduleAll({items:S.alarms.filter(a=>a.on).map(mk)})}catch(e){lastErr=String(e.message||e)}
  if(tab=='set')refSt()}
-async function chkLast(){const P=AS();if(!P||ring||(tm&&!tm.fin))return;try{const r=await P.lastFired();if(r.aid&&r.age<600000){const a=S.alarms.find(x=>nid(x)==r.aid);if(a)ringA(a)}}catch(e){}}
-if(AS()){(AS()?AS().ensureDefault():Promise.resolve()).catch(()=>{}).then(syncNative);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkLast()});setTimeout(chkLast,800)}
+let chkBusy=false;async function chkLast(){const P=AS();if(!P||ring||chkBusy||(tm&&!tm.fin))return;chkBusy=true;try{const r=await P.lastFired({consume:false});if(r.aid&&r.age<600000){const a=S.alarms.find(x=>nid(x)==r.aid);if(a&&!ring){await P.lastFired({consume:true});ringA(a)}}}catch(e){}chkBusy=false}
+if(AS()){(AS()?AS().ensureDefault():Promise.resolve()).catch(()=>{}).then(syncNative);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkLast()});window.addEventListener('focus',chkLast);setTimeout(chkLast,800);setInterval(chkLast,1500)}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){alert('Penyimpanan penuh. Hapus beberapa foto.')}syncNative()};
 const dtxt=a=>a.days.length==7?'Setiap hari':a.days.slice().sort().map(i=>DN[i]).join(', ');
 const hd=(t,s,b)=>`<div class="hd"><img class="lg" src="${LOGO}" alt="DailyActivity"><div class="grow"><small>${s}</small><h1>${t}</h1></div>${b||''}</div>`;
