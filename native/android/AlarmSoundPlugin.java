@@ -168,10 +168,18 @@ public class AlarmSoundPlugin extends Plugin {
     @PluginMethod
     public void lastFired(PluginCall call) {
         SharedPreferences sp = AlarmReceiver.sp(getContext());
+        int id = sp.getInt("last", 0);
+        int aid = id;
+        try {
+            // alarm tes memakai id sementara: kembalikan id alarm aslinya agar layar alarm bisa dibuka
+            String s = sp.getString("a_" + id, null);
+            if (s != null) aid = new JSONObject(s).optInt("src", id);
+        } catch (Exception ignored) { }
         JSObject r = new JSObject();
-        r.put("aid", sp.getInt("last", 0));
+        r.put("aid", aid);
         r.put("age", System.currentTimeMillis() - sp.getLong("lastT", 0));
-        sp.edit().putLong("lastT", 0).apply();
+        // hanya dianggap terbaca bila diminta (setelah layar alarm benar-benar dibuka)
+        if (call.getBoolean("consume", false)) sp.edit().putLong("lastT", 0).apply();
         call.resolve(r);
     }
 
@@ -494,6 +502,7 @@ public class AlarmSoundPlugin extends Plugin {
             else try (java.io.FileOutputStream fo = new java.io.FileOutputStream(fi)) { fo.write(Base64.decode(img, Base64.DEFAULT)); }
             JSONObject o = new JSONObject(it.toString());
             o.remove("img");
+            o.put("src", it.optInt("id", 0));
             o.put("days", new org.json.JSONArray());
             java.io.File src = new java.io.File(c.getFilesDir(), "au_" + it.optInt("id", 0));
             java.io.File dst = new java.io.File(c.getFilesDir(), "au_" + id);
